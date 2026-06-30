@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kho Hang Thanh Pham</title>
+<style>
+:root{--bg:#0f1117;--s:#1a1d27;--s2:#232637;--bd:#2e3149;--ac:#4f8ef7;--gr:#22c984;--re:#f75757;--ye:#f7b955;--tx:#e8eaf0;--t2:#8b90a7;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--r);border:none;font-size:.9rem;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn-p{background:var(--ac);color:#fff}.btn-g{background:var(--gr);color:#0f1117}.btn-d{background:var(--re);color:#fff}
+.btn-gh{background:var(--s2);color:var(--tx);border:1px solid var(--bd)}.btn-bl{width:100%}.btn-sm{padding:5px 10px;font-size:.79rem}
+.fg{margin-bottom:13px}.fg label{display:block;font-size:.79rem;color:var(--t2);margin-bottom:5px;font-weight:500}
+.fg input,.fg select{width:100%;padding:10px 13px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);color:var(--tx);font-size:.93rem;outline:none}
+.fg input:focus,.fg select:focus{border-color:var(--ac)}
+.msg{margin-top:9px;padding:9px 13px;border-radius:var(--r);font-size:.83rem;line-height:1.5}
+.me{background:#f7575718;color:var(--re);border:1px solid #f7575740}
+.ms{background:#22c98418;color:var(--gr);border:1px solid #22c98440}
+.mw{background:#f7b95518;color:var(--ye);border:1px solid #f7b95540}
+.spin{display:inline-block;width:26px;height:26px;border:3px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:sp .7s linear infinite}
+.spin-sm{display:inline-block;width:13px;height:13px;border:2px solid #fff4;border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:14px;text-align:center;padding:20px}
+
+/* AUTH */
+#auth-screen{display:none;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0f1117 60%,#1a1830 100%);padding:16px}
+.auth-box{background:var(--s);border:1px solid var(--bd);border-radius:16px;padding:26px;width:100%;max-width:400px}
+.auth-logo{text-align:center;margin-bottom:16px}
+.auth-logo h1{font-size:1.15rem;font-weight:700;color:var(--ac);margin-top:6px}
+.tabs{display:flex;border-bottom:1px solid var(--bd);margin-bottom:18px}
+.tab{flex:1;padding:9px 4px;text-align:center;cursor:pointer;color:var(--t2);font-size:.84rem;border-bottom:2px solid transparent}
+.tab.active{color:var(--ac);border-color:var(--ac);font-weight:600}
+
+/* ======= APP SHELL ======= */
+#app{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{background:var(--s);border-bottom:1px solid var(--bd);padding:0 12px;height:50px;display:flex;align-items:center;gap:8px;flex-shrink:0;z-index:100}
+.topbar .logo{font-size:.92rem;font-weight:700;color:var(--ac);flex:1}
+.br{font-size:.67rem;padding:2px 6px;border-radius:6px;font-weight:700}
+.br-a{background:#4f8ef730;color:var(--ac)}.br-s{background:#22c98430;color:var(--gr)}
+
+/* Desktop: sidebar + content side by side */
+#main-area{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR (desktop only) */
+#sidebar{width:205px;background:var(--s);border-right:1px solid var(--bd);padding:8px 0;overflow-y:auto;flex-shrink:0;display:none}
+.ni{display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;color:var(--t2);font-size:.86rem;border-left:3px solid transparent;transition:.12s}
+.ni:hover{background:var(--s2);color:var(--tx)}
+.ni.act{background:#4f8ef715;color:var(--ac);border-color:var(--ac);font-weight:600}
+.ns{padding:8px 14px 3px;font-size:.67rem;color:var(--t2);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-top:4px}
+
+/* SCREEN CONTAINER */
+#screen-wrap{flex:1;overflow:hidden;position:relative}
+
+/* Each screen fills the container */
+.screen{position:absolute;inset:0;overflow-y:auto;padding:14px 13px 68px;display:none;background:var(--bg);-webkit-overflow-scrolling:touch}
+.screen.act{display:block}
+
+/* BOTTOM NAV (mobile) */
+#bottom-nav{background:var(--s);border-top:1px solid var(--bd);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0)}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;cursor:pointer;color:var(--t2);font-size:.58rem;gap:2px;border:none;background:none;position:relative}
+.bn.act{color:var(--ac)}
+.bn .i{font-size:1.22rem}
+.bni{position:absolute;top:3px;right:calc(50% - 20px);background:var(--re);color:#fff;border-radius:9px;padding:0 4px;font-size:.58rem;min-width:14px;text-align:center;display:none}
+
+/* Card / Table styles */
+.ph{margin-bottom:13px}.ph h2{font-size:1.08rem;font-weight:700}.ph p{color:var(--t2);font-size:.79rem;margin-top:2px}
+.card{background:var(--s);border:1px solid var(--bd);border-radius:var(--r);padding:13px;margin-bottom:12px}
+.ct{font-size:.88rem;font-weight:700;margin-bottom:9px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}
+.sc{background:var(--s);border:1px solid var(--bd);border-radius:var(--r);padding:13px}
+.sc .lb{font-size:.7rem;color:var(--t2);font-weight:500;margin-bottom:3px}
+.sc .vl{font-size:1.5rem;font-weight:800}
+.sc .sb{font-size:.7rem;color:var(--t2);margin-top:2px}
+.tw{overflow-x:auto;border-radius:8px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse;font-size:.76rem}
+th{background:var(--s2);padding:7px 9px;text-align:left;font-size:.66rem;text-transform:uppercase;color:var(--t2);font-weight:600;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:7px 9px;border-bottom:1px solid var(--bd);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-block;padding:2px 6px;border-radius:5px;font-size:.69rem;font-weight:600}
+.ti{background:#22c98420;color:var(--gr)}.to{background:#f7575720;color:var(--re)}
+.ta{background:#4f8ef730;color:var(--ac)}.ts{background:#7c5cfc30;color:#7c5cfc}
+.hg{color:var(--gr);font-weight:700}.hr{color:var(--re);font-weight:700}.hb{color:var(--ac);font-weight:700}
+.es{text-align:center;padding:26px 12px;color:var(--t2);font-size:.81rem}
+.fb{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+.fb input,.fb select{padding:6px 9px;background:var(--s);border:1px solid var(--bd);border-radius:var(--r);color:var(--tx);font-size:.8rem;outline:none;flex:1;min-width:70px}
+.ac-card{background:var(--s);border:1px solid var(--ye);border-radius:var(--r);padding:11px;margin-bottom:9px}
+.inv-detail{margin-top:5px;padding-left:7px;border-left:2px solid var(--bd)}
+.inv-row{display:flex;justify-content:space-between;font-size:.72rem;color:var(--t2);padding:2px 0}
+.inv-row span:last-child{font-weight:600;color:var(--tx)}
+
+/* SCAN */
+.btn-cam{background:linear-gradient(135deg,#4f8ef7,#7c5cfc);color:#fff;border:none;border-radius:11px;padding:15px;width:100%;font-size:.97rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:11px;letter-spacing:.01em}
+.scan-area{background:var(--bg);border:2px dashed var(--bd);border-radius:var(--r);padding:10px;margin-bottom:9px}
+.scan-area:focus-within{border-color:var(--ac)}
+.scan-area textarea{width:100%;background:transparent;border:none;outline:none;color:var(--tx);font-size:.83rem;resize:none;height:54px;font-family:'Courier New',monospace;line-height:1.4}
+.sprev{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}
+.sf{background:var(--s2);border:1px solid var(--bd);border-radius:7px;padding:7px}
+.sf .k{font-size:.63rem;color:var(--t2);font-weight:600;text-transform:uppercase;margin-bottom:2px}
+.sf .v{font-size:.82rem;font-weight:600;word-break:break-all}
+
+
+/* CAMERA MODAL (html5-qrcode) */
+#cam-modal{display:none;position:fixed;inset:0;background:#000d;z-index:2000;align-items:flex-end;justify-content:center}
+#cam-modal.open{display:flex}
+#cam-inner{background:var(--s);border-radius:20px 20px 0 0;width:100%;max-width:520px;padding:16px 16px 28px;display:flex;flex-direction:column;gap:10px;max-height:90vh}
+#cam-title{font-size:.95rem;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+#cam-title button{background:var(--re);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:.82rem;font-weight:600;cursor:pointer}
+#html5-qr-reader{border-radius:10px;overflow:hidden;background:#000}
+#html5-qr-reader video{border-radius:10px}
+#cam-hint{color:var(--t2);font-size:.78rem;text-align:center}
+#cam-err{color:var(--re);font-size:.8rem;text-align:center;display:none}
+
+/* Modal */
+.mo{display:none;position:fixed;inset:0;background:#00000090;z-index:500;align-items:flex-end;justify-content:center}
+.mo.open{display:flex}
+.md{background:var(--s);border:1px solid var(--bd);border-radius:14px 14px 0 0;padding:20px;width:100%;max-width:500px;max-height:85vh;overflow-y:auto}
+.mt{font-size:.92rem;font-weight:700;margin-bottom:13px}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:13px}
+
+/* DESKTOP overrides */
+@media(min-width:680px){
+  #app{height:100vh}
+  #sidebar{display:block}
+  #screen-wrap{flex:1;overflow:hidden;position:relative}
+  .screen{position:absolute;inset:0;overflow-y:auto;padding:20px;display:none}
+  .screen.act{display:block}
+  #bottom-nav{display:none}
+  .sgrid{grid-template-columns:repeat(4,1fr)}
+  .sprev{grid-template-columns:repeat(4,1fr)}
+  .mo .md{border-radius:14px;margin:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div style="font-size:3rem">&#127981;</div>
+  <div class="spin"></div>
+  <p id="load-txt" style="color:var(--t2);font-size:.87rem;max-width:360px;line-height:1.7">Dang ket noi he thong...</p>
+</div>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div style="font-size:2.3rem">&#127981;</div>
+      <h1>Kho Hang Thanh Pham</h1>
+      <p style="color:var(--t2);font-size:.79rem;margin-top:3px">He thong quan ly xuat nhap kho</p>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('login')">Dang nhap</div>
+      <div class="tab" onclick="showTab('reg')">Dang ky NV</div>
+    </div>
+    <div id="pn-login">
+      <div class="msg mw" style="margin-bottom:12px;font-size:.8rem">&#128273; Admin: <b>admin@khohang.com</b> / <b>Admin@123</b></div>
+      <div class="fg"><label>Email</label><input type="email" id="li-em" placeholder="email@cty.com" autocomplete="email"></div>
+      <div class="fg"><label>Mat khau</label><input type="password" id="li-pw" placeholder="Mat khau" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn btn-p btn-bl" id="li-btn" onclick="doLogin()">Dang nhap</button>
+      <div id="li-msg"></div>
+    </div>
+    <div id="pn-reg" style="display:none">
+      <div class="msg mw" style="margin-bottom:11px;font-size:.79rem">&#9888; Sau khi dang ky can Admin phe duyet</div>
+      <div class="fg"><label>Ten nhan vien</label><input type="text" id="rg-nm" placeholder="Nguyen Van A"></div>
+      <div class="fg"><label>Ma nhan vien</label><input type="text" id="rg-id" placeholder="NV001"></div>
+      <div class="fg"><label>Email</label><input type="email" id="rg-em" placeholder="email@cty.com"></div>
+      <div class="fg"><label>Mat khau</label><input type="password" id="rg-pw" placeholder="Min 6 ky tu"></div>
+      <button class="btn btn-p btn-bl" id="rg-btn" onclick="doRegister()">Gui dang ky</button>
+      <div id="rg-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">&#127981; Kho Thanh Pham</div>
+    <span id="tb-name" style="font-size:.79rem;color:var(--t2);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+    <span class="br" id="tb-role"></span>
+    <button class="btn btn-gh btn-sm" onclick="doLogout()">Xuat</button>
+  </div>
+
+  <div id="main-area">
+    <!-- SIDEBAR (desktop) -->
+    <div id="sidebar">
+      <div class="ni act" data-p="dash" onclick="goPage('dash')">&#128202; Dashboard</div>
+      <div class="ns">Nghiep vu</div>
+      <div class="ni" data-p="imp" onclick="goPage('imp')">&#128229; Nhap kho</div>
+      <div class="ni" data-p="exp" onclick="goPage('exp')">&#128228; Xuat kho</div>
+      <div class="ns">Bao cao</div>
+      <div class="ni" data-p="inv" onclick="goPage('inv')">&#128230; Ton kho</div>
+      <div class="ni" data-p="rpt" onclick="goPage('rpt')">&#128203; Bao cao thang</div>
+      <div class="ni" data-p="txn" onclick="goPage('txn')">&#128260; Lich su GD</div>
+      <div class="ns adm-nav">Quan tri</div>
+      <div class="ni adm-nav" data-p="usr" onclick="goPage('usr')">&#128101; Nguoi dung</div>
+      <div class="ni adm-nav" data-p="pnd" onclick="goPage('pnd')">&#9203; Duyet TK<span id="sb-badge" style="background:var(--re);color:#fff;border-radius:8px;padding:0 5px;font-size:.63rem;margin-left:5px;display:none"></span></div>
+    </div>
+
+    <!-- SCREENS — only 1 visible at a time -->
+    <div id="screen-wrap">
+
+      <!-- DASHBOARD -->
+      <div class="screen act" id="sc-dash">
+        <div class="ph"><h2>&#128202; Dashboard</h2><p>Tong quan kho hang thanh pham</p></div>
+        <div class="sgrid">
+          <div class="sc"><div class="lb">Tong ma hang</div><div class="vl hb" id="d-tot">--</div><div class="sb">ma cuon</div></div>
+          <div class="sc"><div class="lb">Ton kho</div><div class="vl hg" id="d-stk">--</div><div class="sb">cuon</div></div>
+          <div class="sc"><div class="lb">Nhap thang</div><div class="vl hb" id="d-in">--</div><div class="sb">cuon</div></div>
+          <div class="sc"><div class="lb">Xuat thang</div><div class="vl hr" id="d-out">--</div><div class="sb">cuon</div></div>
+        </div>
+        <div class="card"><div class="ct">Giao dich gan day</div>
+          <div class="tw"><table><thead><tr><th>Thoi gian</th><th>Loai</th><th>Ma hang</th><th>Ma cuon</th><th>KL</th><th>NV</th></tr></thead><tbody id="d-tb"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- NHAP KHO -->
+      <div class="screen" id="sc-imp">
+        <div class="ph"><h2>&#128229; Nhap kho</h2><p>Scan Data Matrix barcode hoac dan noi dung</p></div>
+        <div class="card">
+          <button class="btn-cam" onclick="openCam('imp')">&#128247; Mo Camera Scan Data Matrix</button>
+          <div style="font-size:.8rem;color:var(--t2);margin-bottom:7px">Hoac dan noi dung barcode vao day:</div>
+          <div class="scan-area">
+            <textarea id="sc-imp" placeholder="A:33759#Q:9.7#C:070125-0501-0401#T:2026.06.10 15:57:32#N:0#P:...#U:MV080#WO:1234#ML:04#MVC12-600B001-16-18 30mm#"
+              oninput="parseBc('imp')" onpaste="setTimeout(()=>parseBc('imp'),60)"></textarea>
+          </div>
+          <div id="pv-imp"></div><div id="mg-imp"></div>
+          <div style="display:flex;gap:8px;margin-top:9px">
+            <button class="btn btn-g" id="bn-imp" onclick="doImport()" disabled style="flex:1">&#10003; Xac nhan nhap kho</button>
+            <button class="btn btn-gh btn-sm" onclick="clrScan('imp')">&#10005;</button>
+          </div>
+        </div>
+        <div class="card"><div class="ct">Nhap kho hom nay</div>
+          <div class="tw"><table><thead><tr><th>Gio</th><th>Ma cuon</th><th>Ma hang</th><th>Ten cuon</th><th>KL</th><th>NV</th><th id="imp-eth">Sua</th></tr></thead><tbody id="td-imp"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- XUAT KHO -->
+      <div class="screen" id="sc-exp">
+        <div class="ph"><h2>&#128228; Xuat kho</h2><p>Scan Data Matrix barcode hoac dan noi dung</p></div>
+        <div class="card">
+          <button class="btn-cam" onclick="openCam('exp')">&#128247; Mo Camera Scan Data Matrix</button>
+          <div style="font-size:.8rem;color:var(--t2);margin-bottom:7px">Hoac dan noi dung barcode vao day:</div>
+          <div class="scan-area">
+            <textarea id="sc-exp" placeholder="Dan noi dung barcode vao day..." oninput="parseBc('exp')" onpaste="setTimeout(()=>parseBc('exp'),60)"></textarea>
+          </div>
+          <div id="pv-exp"></div><div id="mg-exp"></div>
+          <div style="display:flex;gap:8px;margin-top:9px">
+            <button class="btn btn-d" id="bn-exp" onclick="doExport()" disabled style="flex:1">&#10003; Xac nhan xuat kho</button>
+            <button class="btn btn-gh btn-sm" onclick="clrScan('exp')">&#10005;</button>
+          </div>
+        </div>
+        <div class="card"><div class="ct">Xuat kho hom nay</div>
+          <div class="tw"><table><thead><tr><th>Gio</th><th>Ma cuon</th><th>Ma hang</th><th>Ten cuon</th><th>KL</th><th>NV</th><th id="exp-eth">Sua</th></tr></thead><tbody id="td-exp"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- TON KHO -->
+      <div class="screen" id="sc-inv">
+        <div class="ph"><h2>&#128230; Ton kho</h2><p>Tong hop va chi tiet tung cuon ton kho</p></div>
+        <div class="fb">
+          <select id="inv-m"><option value="">-- Thang --</option></select>
+          <select id="inv-y"><option value="">-- Nam --</option></select>
+          <button class="btn btn-p btn-sm" onclick="loadInv()">Xem</button>
+          <button class="btn btn-gh btn-sm" onclick="dlCSV('inv')">&#8595;CSV</button>
+        </div>
+        <div class="card"><div class="ct">Ton kho theo ma hang</div>
+          <div class="tw"><table><thead><tr><th>Ma hang</th><th>Ten cuon</th><th>Nhap</th><th>Xuat</th><th>Ton</th><th>KL ton</th><th>Chi tiet ma cuon (con ton)</th></tr></thead><tbody id="inv-tb"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- BAO CAO THANG -->
+      <div class="screen" id="sc-rpt">
+        <div class="ph"><h2>&#128203; Bao cao thang</h2><p>Thong ke nhap xuat cuon theo thang</p></div>
+        <div class="fb">
+          <select id="rpt-m"><option value="">-- Thang --</option></select>
+          <select id="rpt-y"><option value="">-- Nam --</option></select>
+          <button class="btn btn-p btn-sm" onclick="loadRpt()">Xem</button>
+          <button class="btn btn-gh btn-sm" onclick="dlCSV('rpt')">&#8595;CSV</button>
+        </div>
+        <div class="sgrid" id="rpt-stats"></div>
+        <div class="card"><div class="ct">&#128229; Chi tiet nhap kho</div>
+          <div class="tw"><table><thead><tr><th>Ngay</th><th>Ma cuon</th><th>Ma hang</th><th>Ten cuon</th><th>KL</th><th>NV</th></tr></thead><tbody id="rpt-in"></tbody></table></div>
+        </div>
+        <div class="card"><div class="ct">&#128228; Chi tiet xuat kho</div>
+          <div class="tw"><table><thead><tr><th>Ngay</th><th>Ma cuon</th><th>Ma hang</th><th>Ten cuon</th><th>KL</th><th>NV</th></tr></thead><tbody id="rpt-out"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- LICH SU GD -->
+      <div class="screen" id="sc-txn">
+        <div class="ph"><h2>&#128260; Lich su giao dich</h2></div>
+        <div class="fb">
+          <input type="text" id="txn-q" placeholder="Tim kiem..." oninput="filterTxn()">
+          <select id="txn-t" onchange="filterTxn()"><option value="">Tat ca</option><option value="import">Nhap</option><option value="export">Xuat</option></select>
+          <input type="date" id="txn-d" onchange="filterTxn()" style="flex:none;width:126px">
+        </div>
+        <div class="tw"><table><thead><tr><th>Thoi gian</th><th>Loai</th><th>Ma cuon</th><th>Ma hang</th><th>Ten cuon</th><th>KL</th><th>WO</th><th>NV</th><th id="txn-eth" style="display:none">Sua</th></tr></thead><tbody id="txn-tb"></tbody></table></div>
+      </div>
+
+      <!-- NGUOI DUNG -->
+      <div class="screen" id="sc-usr">
+        <div class="ph"><h2>&#128101; Quan ly nguoi dung</h2></div>
+        <div class="tw"><table><thead><tr><th>Ten / Ma NV</th><th>Email</th><th>Vai tro</th><th>Trang thai</th><th>Thao tac</th></tr></thead><tbody id="usr-tb"></tbody></table></div>
+      </div>
+
+      <!-- DUYET TK -->
+      <div class="screen" id="sc-pnd">
+        <div class="ph"><h2>&#9203; Duyet tai khoan moi</h2></div>
+        <div id="pnd-list"></div>
+      </div>
+
+      <!-- MORE (mobile menu) -->
+      <div class="screen" id="sc-more">
+        <div class="ph"><h2>&#9776; Menu them</h2></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-gh btn-bl" onclick="goPage('rpt')" style="justify-content:flex-start;padding:13px 15px">&#128203; Bao cao thang</button>
+          <button class="btn btn-gh btn-bl" onclick="goPage('txn')" style="justify-content:flex-start;padding:13px 15px">&#128260; Lich su giao dich</button>
+          <div id="adm-more" style="display:none;flex-direction:column;gap:8px;margin-top:4px">
+            <div style="font-size:.71rem;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;padding:8px 0 2px;font-weight:600">Quan tri Admin</div>
+            <button class="btn btn-gh btn-bl" onclick="goPage('usr')" style="justify-content:flex-start;padding:13px 15px">&#128101; Quan ly nguoi dung</button>
+            <button class="btn btn-gh btn-bl" onclick="goPage('pnd')" style="justify-content:flex-start;padding:13px 15px">&#9203; Duyet tai khoan<span id="more-pnd-cnt" style="background:var(--re);color:#fff;border-radius:7px;padding:0 6px;font-size:.73rem;margin-left:7px;display:none"></span></button>
+          </div>
+          <button class="btn btn-d btn-bl" onclick="doLogout()" style="margin-top:6px;padding:13px">Dang xuat</button>
+        </div>
+      </div>
+
+    </div><!-- end screen-wrap -->
+  </div><!-- end main-area -->
+
+  <!-- BOTTOM NAV (mobile) -->
+  <div id="bottom-nav">
+    <button class="bn act" data-p="dash" onclick="goPage('dash')"><span class="i">&#128202;</span>Dashboard</button>
+    <button class="bn" data-p="imp" onclick="goPage('imp')"><span class="i">&#128229;</span>Nhap kho</button>
+    <button class="bn" data-p="exp" onclick="goPage('exp')"><span class="i">&#128228;</span>Xuat kho</button>
+    <button class="bn" data-p="inv" onclick="goPage('inv')"><span class="i">&#128230;</span>Ton kho</button>
+    <button class="bn" data-p="more" onclick="goPage('more')"><span class="i">&#9776;</span>Menu<span class="bni" id="bn-pnd-badge"></span></button>
+  </div>
+</div><!-- end app -->
+
+
+<!-- CAMERA MODAL (html5-qrcode) -->
+<div id="cam-modal">
+  <div id="cam-inner">
+    <div id="cam-title">
+      <span>&#128247; Scan Barcode</span>
+      <button onclick="closeCam()">&#10005; Dong</button>
+    </div>
+    <div id="html5-qr-reader"></div>
+    <div id="cam-hint">Huong camera vao barcode — ho tro QR, Aztec, DataMatrix, PDF417, Code128...</div>
+    <div id="cam-err"></div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="mo" id="mo-edit">
+  <div class="md">
+    <div class="mt">&#9999; Chinh sua giao dich (Admin)</div>
+    <input type="hidden" id="ed-id">
+    <div class="fg"><label>Loai</label><select id="ed-tp"><option value="import">Nhap kho</option><option value="export">Xuat kho</option></select></div>
+    <div class="fg"><label>Ten cuon</label><input type="text" id="ed-nm"></div>
+    <div class="fg"><label>KL (kg)</label><input type="number" id="ed-wt" step="0.01"></div>
+    <div class="fg"><label>Ly do chinh sua *</label><input type="text" id="ed-nt" placeholder="Bat buoc..."></div>
+    <div class="mf">
+      <button class="btn btn-gh" onclick="closeMo()">Huy</button>
+      <button class="btn btn-p" onclick="saveTx()">&#10003; Luu</button>
+    </div>
+  </div>
+</div>
+
+<!-- html5-qrcode: QR, Aztec, DataMatrix, PDF417, Code128, EAN, UPC... -->
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+
+
+<script type="module">
+// html5-qrcode hoat dong ca voi file:// (local) lan HTTPS
+
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, doc, addDoc, getDoc, getDocs, setDoc, updateDoc,
+  query, where, orderBy, limit, onSnapshot, serverTimestamp, Timestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const firebaseConfig={apiKey:"AIzaSyCh0A7krY8EgCHyjB77-xZJa_Kh8qqQikg",authDomain:"kho-hang-c271f.firebaseapp.com",projectId:"kho-hang-c271f",storageBucket:"kho-hang-c271f.firebasestorage.app",messagingSenderId:"309285270109",appId:"1:309285270109:web:69ff524bcc4043178ed3b4"};
+const fbApp=initializeApp(firebaseConfig);
+const auth=getAuth(fbApp);
+const db=getFirestore(fbApp);
+let curUser=null,curData=null,bc={imp:null,exp:null},allTxns=[],camMode=null,camStream=null,camActive=false;
+
+// ── BOOTSTRAP ────────────────────────────────────────
+async function bootstrap(){
+  setLoad('Dang ket noi Firebase...');
+  try{
+    const snap=await getDocs(query(collection(db,'users'),where('role','==','admin'),limit(1)));
+    if(snap.empty){
+      try{
+        const c=await createUserWithEmailAndPassword(auth,'admin@khohang.com','Admin@123');
+        await setDoc(doc(db,'users',c.user.uid),{name:'Quan Tri Vien',empId:'ADMIN001',email:'admin@khohang.com',role:'admin',status:'active',createdAt:serverTimestamp()});
+        await signOut(auth);
+      }catch(e){/* email da ton tai = ok, bo qua */}
+    }
+    hideLoad();
+    setupAuth();
+  }catch(e){
+    setLoad('Loi ket noi Firestore!<br><br>Vao Firebase Console &rarr; Firestore &rarr; Rules<br>Doi thanh <b style="color:#22c984">allow read, write: if true;</b><br>Bam Publish, roi tai lai trang nay.<br><br><span style="color:#f75757;font-size:.78rem">Chi tiet loi: '+(e.message||e)+'</span>');
+  }
+}
+bootstrap();
+
+function setLoad(t){
+  const ld=document.getElementById('loading');
+  if(ld)ld.style.display='flex';
+  const txt=document.getElementById('load-txt');
+  if(txt)txt.innerHTML=t;
+  const au=document.getElementById('auth-screen');if(au)au.style.display='none';
+  const ap=document.getElementById('app');if(ap)ap.style.display='none';
+}
+function hideLoad(){
+  const ld=document.getElementById('loading');
+  if(ld)ld.style.display='none';
+}
+
+// ── AUTH ─────────────────────────────────────────────
+function setupAuth(){
+  onAuthStateChanged(auth,async user=>{
+    if(!user){
+      curUser=null;curData=null;
+      const au=document.getElementById('auth-screen');if(au)au.style.display='flex';
+      const ap=document.getElementById('app');if(ap)ap.style.display='none';
+      return;
+    }
+    try{
+      const snap=await getDoc(doc(db,'users',user.uid));
+      if(!snap.exists()){showMsg('li-msg','Khong tim thay tai khoan. Lien he Admin.','me');await signOut(auth);return;}
+      const d=snap.data();
+      if(d.status==='pending'){showMsg('li-msg','Tai khoan dang cho Admin phe duyet.','mw');await signOut(auth);return;}
+      if(d.status==='disabled'){showMsg('li-msg','Tai khoan bi khoa.','me');await signOut(auth);return;}
+      curUser=user;curData=d;enterApp();
+    }catch(e){showMsg('li-msg','Loi: '+e.message,'me');await signOut(auth);}
+  });
+}
+
+window.doLogin=async function(){
+  const em=g('li-em'),pw=g('li-pw');
+  if(!em||!pw){showMsg('li-msg','Nhap email va mat khau','me');return;}
+  const btn=document.getElementById('li-btn');
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="spin-sm"></span> Dang dang nhap...';}
+  showMsg('li-msg','','');
+  try{await signInWithEmailAndPassword(auth,em,pw);}
+  catch(e){
+    showMsg('li-msg',authErr(e.code),'me');
+    if(btn){btn.disabled=false;btn.innerHTML='Dang nhap';}
+  }
+};
+
+window.doRegister=async function(){
+  const nm=g('rg-nm'),id=g('rg-id'),em=g('rg-em'),pw=g('rg-pw');
+  if(!nm||!id||!em||!pw){showMsg('rg-msg','Dien day du cac truong','me');return;}
+  if(pw.length<6){showMsg('rg-msg','Mat khau min 6 ky tu','me');return;}
+  const btn=document.getElementById('rg-btn');
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="spin-sm"></span>...';}
+  try{
+    const c=await createUserWithEmailAndPassword(auth,em,pw);
+    await setDoc(doc(db,'users',c.user.uid),{name:nm,empId:id,email:em,role:'staff',status:'pending',createdAt:serverTimestamp()});
+    await signOut(auth);
+    showMsg('rg-msg','Dang ky thanh cong! Cho Admin phe duyet.','ms');
+    ['rg-nm','rg-id','rg-em','rg-pw'].forEach(x=>{const el=document.getElementById(x);if(el)el.value='';});
+  }catch(e){showMsg('rg-msg',authErr(e.code),'me');}
+  if(btn){btn.disabled=false;btn.innerHTML='Gui dang ky';}
+};
+
+window.doLogout=async function(){
+  if(typeof closeCam==='function')await closeCam();
+  await signOut(auth);
+};
+
+function authErr(c){
+  return{
+    'auth/user-not-found':'&#10060; Email chua duoc dang ky.',
+    'auth/wrong-password':'&#10060; Mat khau sai.',
+    'auth/invalid-credential':'&#10060; Email hoac mat khau khong dung.',
+    'auth/email-already-in-use':'&#10060; Email da duoc su dung.',
+    'auth/weak-password':'&#10060; Mat khau qua yeu.',
+    'auth/invalid-email':'&#10060; Email khong hop le.',
+    'auth/too-many-requests':'&#10060; Qua nhieu lan thu. Doi vai phut.',
+    'auth/network-request-failed':'&#10060; Loi mang.'
+  }[c]||('&#10060; '+c);
+}
+
+function enterApp(){
+  const au=document.getElementById('auth-screen');if(au)au.style.display='none';
+  const ap=document.getElementById('app');if(ap)ap.style.display='flex';
+  const nm=document.getElementById('tb-name');if(nm)nm.textContent=curData.name+' ('+curData.empId+')';
+  const r=document.getElementById('tb-role');
+  if(r){r.textContent=curData.role==='admin'?'Admin':'NV';r.className='br '+(curData.role==='admin'?'br-a':'br-s');}
+  const isA=curData.role==='admin';
+  document.querySelectorAll('.adm-nav').forEach(el=>el.style.display=isA?'':'none');
+  const am=document.getElementById('adm-more');if(am)am.style.display=isA?'flex':'none';
+  ['txn-eth','imp-eth','exp-eth'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=isA?'':'none';});
+  initSelects();
+  goPage('dash');
+  if(isA)watchPending();
+}
+
+// ── NAVIGATION ───────────────────────────────────────
+window.goPage=function(page){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('act'));
+  document.querySelectorAll('.ni,.bn').forEach(n=>n.classList.remove('act'));
+  const scr=document.getElementById('sc-'+page);
+  if(scr){scr.classList.add('act');scr.scrollTop=0;}
+  const navItem=document.querySelector('[data-p="'+page+'"]');
+  if(navItem)navItem.classList.add('act');
+  const loaders={dash:loadDash,imp:()=>loadToday('imp'),exp:()=>loadToday('exp'),inv:loadInv,rpt:loadRpt,txn:loadTxns,usr:loadUsers,pnd:loadPending};
+  if(loaders[page])loaders[page]();
+};
+
+window.showTab=function(t){
+  ['login','reg'].forEach(x=>{const el=document.getElementById('pn-'+x);if(el)el.style.display=x===t?'':'none';});
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['login','reg'][i]===t));
+};
+
+
+// ── CAMERA (html5-qrcode) ───────────────────────────
+let h5scanner = null;
+
+window.openCam = async function(mode) {
+  camMode = mode;
+  // Dong scanner cu neu dang chay
+  if (h5scanner) {
+    try { if (h5scanner.isScanning) await h5scanner.stop(); } catch(e) {}
+    h5scanner = null;
+  }
+  document.getElementById('cam-modal').classList.add('open');
+  document.getElementById('cam-err').style.display = 'none';
+  document.getElementById('cam-err').textContent = '';
+
+  try {
+    h5scanner = new Html5Qrcode('html5-qr-reader');
+  } catch(e) {
+    document.getElementById('cam-err').style.display = 'block';
+    document.getElementById('cam-err').textContent = '❌ Loi khoi tao scanner: ' + e.message;
+    return;
+  }
+
+  const formatsToSupport = [
+    Html5QrcodeSupportedFormats.QR_CODE,
+    Html5QrcodeSupportedFormats.AZTEC,
+    Html5QrcodeSupportedFormats.DATA_MATRIX,
+    Html5QrcodeSupportedFormats.PDF_417,
+    Html5QrcodeSupportedFormats.MAXI_CODE,
+    Html5QrcodeSupportedFormats.CODE_128,
+    Html5QrcodeSupportedFormats.CODE_39,
+    Html5QrcodeSupportedFormats.EAN_13,
+    Html5QrcodeSupportedFormats.UPC_A,
+  ];
+
+  try {
+    await h5scanner.start(
+      { facingMode: { ideal: 'environment' } },
+      {
+        fps: 15,                                  // Toc do quet: 15 khung hinh/giay
+        qrbox: { width: 260, height: 260 },
+        aspectRatio: 1.0,
+        disableFlip: true,                        // Tat lat anh -> giam tai xu ly, quet nhanh hon
+        formatsToSupport: formatsToSupport,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true }, // Dung API native cua trinh duyet neu co (nhanh hon nhieu)
+        videoConstraints: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          advanced: [{ focusMode: 'continuous' }]   // Tu dong lay net lien tuc tren may ho tro
+        }
+      },
+      (decodedText) => { onScanResult(decodedText); },
+      () => { /* ignore per-frame errors */ }
+    );
+  } catch(e) {
+    // Neu loi do videoConstraints qua khat khe (vd: focusMode khong ho tro), thu lai voi cau hinh don gian
+    const msg0 = e.toString();
+    if (msg0.includes('Overconstrained') || msg0.includes('constraint')) {
+      try {
+        await h5scanner.start(
+          { facingMode: 'environment' },
+          {
+            fps: 15,
+            qrbox: { width: 260, height: 260 },
+            aspectRatio: 1.0,
+            disableFlip: true,
+            formatsToSupport: formatsToSupport,
+            experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+          },
+          (decodedText) => { onScanResult(decodedText); },
+          () => {}
+        );
+        return;
+      } catch(e2) { /* fall through to error display below */ }
+    }
+    const errEl = document.getElementById('cam-err');
+    errEl.style.display = 'block';
+    const msg = e.toString();
+    if (msg.includes('ermission') || msg.includes('NotAllowed')) {
+      errEl.textContent = '❌ Chua cap quyen Camera! Vao Settings → cap quyen Camera cho trinh duyet roi thu lai.';
+    } else {
+      errEl.textContent = '❌ Loi camera: ' + msg;
+    }
+  }
+};
+
+window.closeCam = async function() {
+  document.getElementById('cam-modal').classList.remove('open');
+  if (h5scanner) {
+    try {
+      if (h5scanner.isScanning) await h5scanner.stop();
+      h5scanner.clear();
+    } catch(e) {}
+    h5scanner = null;
+  }
+};
+
+function onScanResult(text) {
+  closeCam();
+  // Dien vao textarea tuong ung
+  const ta = document.getElementById('sc-' + camMode);
+  if (ta) ta.value = text;
+  parseBc(camMode);
+  if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+  const mg = document.getElementById('mg-' + camMode);
+  if (mg) mg.innerHTML = '<div class="msg ms">&#10003; Scan thanh cong! Kiem tra va xac nhan.</div>';
+};
+
+// ── BARCODE PARSER ───────────────────────────────────
+window.parseBc=function(mode){
+  const raw=document.getElementById('sc-'+mode).value.trim();
+  const pv=document.getElementById('pv-'+mode),mg=document.getElementById('mg-'+mode),btn=document.getElementById('bn-'+mode);
+  if(!raw){pv.innerHTML='';mg.innerHTML='';btn.disabled=true;bc[mode]=null;return;}
+  try{
+    const p={};
+    const parts=raw.replace(/#$/,'').split('#');
+    const km={A:'code',Q:'weight',C:'productId',T:'scanTime',N:'n',P:'serialId',W:'mv',WO:'wo',ML:'ml'};
+    parts.forEach(pt=>{const ci=pt.indexOf(':');if(ci<0)return;const k=pt.substring(0,ci).trim(),v=pt.substring(ci+1).trim();if(km[k])p[km[k]]=v;else if(['U','u','\u01AF','\u01b0'].includes(k))p.mv=v;});
+    const mi=parts.findIndex(x=>x.trim().startsWith('ML:'));
+    if(mi>=0&&mi+1<parts.length)p.name=parts[mi+1].trim();
+    if(!p.code)throw new Error('Thieu ma hang (A:)');
+    if(!p.productId)throw new Error('Thieu ma cuon (C:)');
+    if(!p.weight)throw new Error('Thieu khoi luong (Q:)');
+    bc[mode]=p;
+    pv.innerHTML='<div class="sprev">'+sf('Ma hang',p.code,'hb')+sf('Ma cuon',p.productId,'')+sf('Ten cuon',p.name||'--','hg')+sf('KL (kg)',p.weight,'hb')+sf('Serial',p.serialId||'--','')+sf('WO',p.wo||'--','')+sf('Ngay scan',p.scanTime||'--','')+sf('MV',p.mv||'--','')+'</div>';
+    mg.innerHTML='';btn.disabled=false;
+  }catch(e){pv.innerHTML='';mg.innerHTML='<div class="msg me">&#10060; '+e.message+'</div>';btn.disabled=true;bc[mode]=null;}
+};
+function sf(k,v,cls){return '<div class="sf"><div class="k">'+k+'</div><div class="v '+cls+'">'+v+'</div></div>';}
+
+// ── CHECK DUPLICATE ──────────────────────────────────
+async function chkDup(p){
+  if(p.serialId){const s=await getDocs(query(collection(db,'transactions'),where('serialId','==',p.serialId)));if(!s.empty){const x=s.docs[0].data();return 'Serial "'+p.serialId+'" da duoc '+(x.txType==='import'?'NHAP':'XUAT')+' kho luc '+fmtDate(x.createdAt)+' boi '+x.performedBy;}}
+  if(p.productId){const s=await getDocs(query(collection(db,'transactions'),where('productId','==',p.productId),where('txType','==','import')));if(!s.empty){const x=s.docs[0].data();return 'Ma cuon "'+p.productId+'" da NHAP kho luc '+fmtDate(x.createdAt)+' boi '+x.performedBy;}}
+  return null;
+}
+
+// ── NHAP KHO ─────────────────────────────────────────
+window.doImport=async function(){
+  const p=bc['imp'];if(!p)return;
+  const btn=document.getElementById('bn-imp');btn.disabled=true;btn.innerHTML='<span class="spin-sm"></span> Kiem tra...';
+  const dup=await chkDup(p);
+  if(dup){document.getElementById('mg-imp').innerHTML='<div class="msg mw">&#9888; Trung lap:<br>'+dup+'</div>';btn.disabled=false;btn.innerHTML='&#10003; Xac nhan nhap kho';return;}
+  btn.innerHTML='<span class="spin-sm"></span> Dang luu...';
+  try{await addDoc(collection(db,'transactions'),{txType:'import',code:p.code,productId:p.productId,serialId:p.serialId||'',name:p.name||'',weight:parseFloat(p.weight)||0,wo:p.wo||'',mv:p.mv||'',ml:p.ml||'',scanTime:p.scanTime||'',rawBarcode:document.getElementById('sc-imp').value.trim(),performedBy:curData.name,performedByUid:curUser.uid,empId:curData.empId,createdAt:serverTimestamp(),editHistory:[]});
+    document.getElementById('mg-imp').innerHTML='<div class="msg ms">&#10003; Nhap kho thanh cong! Ma cuon: '+p.productId+'</div>';
+    clrScan('imp');loadToday('imp');loadDash();
+  }catch(e){document.getElementById('mg-imp').innerHTML='<div class="msg me">&#10060; Loi: '+e.message+'</div>';}
+  btn.disabled=false;btn.innerHTML='&#10003; Xac nhan nhap kho';
+};
+
+// ── XUAT KHO ─────────────────────────────────────────
+window.doExport=async function(){
+  const p=bc['exp'];if(!p)return;
+  const btn=document.getElementById('bn-exp');btn.disabled=true;btn.innerHTML='<span class="spin-sm"></span> Kiem tra...';
+  const impS=await getDocs(query(collection(db,'transactions'),where('productId','==',p.productId),where('txType','==','import')));
+  if(impS.empty){document.getElementById('mg-exp').innerHTML='<div class="msg mw">&#9888; Ma cuon chua duoc nhap kho!</div>';btn.disabled=false;btn.innerHTML='&#10003; Xac nhan xuat kho';return;}
+  const expS=await getDocs(query(collection(db,'transactions'),where('productId','==',p.productId),where('txType','==','export')));
+  if(!expS.empty){const x=expS.docs[0].data();document.getElementById('mg-exp').innerHTML='<div class="msg mw">&#9888; Ma cuon da XUAT kho luc '+fmtDate(x.createdAt)+'</div>';btn.disabled=false;btn.innerHTML='&#10003; Xac nhan xuat kho';return;}
+  btn.innerHTML='<span class="spin-sm"></span> Dang luu...';
+  try{await addDoc(collection(db,'transactions'),{txType:'export',code:p.code,productId:p.productId,serialId:p.serialId||'',name:p.name||'',weight:parseFloat(p.weight)||0,wo:p.wo||'',mv:p.mv||'',ml:p.ml||'',scanTime:p.scanTime||'',rawBarcode:document.getElementById('sc-exp').value.trim(),performedBy:curData.name,performedByUid:curUser.uid,empId:curData.empId,createdAt:serverTimestamp(),editHistory:[]});
+    document.getElementById('mg-exp').innerHTML='<div class="msg ms">&#10003; Xuat kho thanh cong! Ma cuon: '+p.productId+'</div>';
+    clrScan('exp');loadToday('exp');loadDash();
+  }catch(e){document.getElementById('mg-exp').innerHTML='<div class="msg me">&#10060; Loi: '+e.message+'</div>';}
+  btn.disabled=false;btn.innerHTML='&#10003; Xac nhan xuat kho';
+};
+
+window.clrScan=function(m){document.getElementById('sc-'+m).value='';document.getElementById('pv-'+m).innerHTML='';document.getElementById('mg-'+m).innerHTML='';document.getElementById('bn-'+m).disabled=true;bc[m]=null;};
+
+// ── TODAY ─────────────────────────────────────────────
+async function loadToday(mode){
+  const t=new Date();t.setHours(0,0,0,0);const nt=new Date(t);nt.setDate(nt.getDate()+1);
+  const s=await getDocs(query(collection(db,'transactions'),where('txType','==',mode),where('createdAt','>=',Timestamp.fromDate(t)),where('createdAt','<',Timestamp.fromDate(nt)),orderBy('createdAt','desc')));
+  const tb=document.getElementById('td-'+(mode==='import'?'imp':'exp'));
+  const isA=curData?.role==='admin';
+  tb.innerHTML=s.empty?'<tr><td colspan="7" class="es">Chua co giao dich hom nay</td></tr>':
+    s.docs.map(d=>{const x=d.data();return '<tr><td>'+fmtTime(x.createdAt)+'</td><td>'+x.productId+'</td><td><b>'+x.code+'</b></td><td>'+x.name+'</td><td>'+x.weight+'</td><td>'+x.performedBy+'</td><td>'+(isA?'<button class="btn btn-gh btn-sm" onclick="openEdit(\''+d.id+'\')">&#9999;</button>':'--')+'</td></tr>';}).join('');
+}
+
+// ── DASHBOARD ─────────────────────────────────────────
+async function loadDash(){
+  const now=new Date(),ms=new Date(now.getFullYear(),now.getMonth(),1),me=new Date(now.getFullYear(),now.getMonth()+1,0,23,59,59);
+  const [all,mon]=await Promise.all([getDocs(collection(db,'transactions')),getDocs(query(collection(db,'transactions'),where('createdAt','>=',Timestamp.fromDate(ms)),where('createdAt','<=',Timestamp.fromDate(me))))]);
+  const ad=all.docs.map(d=>({id:d.id,...d.data()}));
+  const impP=new Set(ad.filter(d=>d.txType==='import').map(d=>d.productId));
+  const expP=new Set(ad.filter(d=>d.txType==='export').map(d=>d.productId));
+  document.getElementById('d-tot').textContent=new Set(ad.map(d=>d.code)).size;
+  document.getElementById('d-stk').textContent=[...impP].filter(p=>!expP.has(p)).length;
+  document.getElementById('d-in').textContent=mon.docs.filter(d=>d.data().txType==='import').length;
+  document.getElementById('d-out').textContent=mon.docs.filter(d=>d.data().txType==='export').length;
+  document.getElementById('d-tb').innerHTML=ad.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,10).map(x=>'<tr><td>'+fmtDate(x.createdAt)+'</td><td><span class="tag '+(x.txType==='import'?'ti':'to')+'">'+(x.txType==='import'?'N':'X')+'</span></td><td><b>'+x.code+'</b></td><td>'+x.productId+'</td><td>'+x.weight+'</td><td>'+x.performedBy+'</td></tr>').join('');
+}
+
+// ── TON KHO ──────────────────────────────────────────
+window.loadInv=async function(){
+  const m=parseInt(document.getElementById('inv-m').value),y=parseInt(document.getElementById('inv-y').value);
+  let s;if(m&&y){const st=new Date(y,m-1,1),en=new Date(y,m,0,23,59,59);s=await getDocs(query(collection(db,'transactions'),where('createdAt','>=',Timestamp.fromDate(st)),where('createdAt','<=',Timestamp.fromDate(en))));}else s=await getDocs(collection(db,'transactions'));
+  const map={};s.docs.forEach(d=>{const x=d.data();if(!map[x.code])map[x.code]={code:x.code,name:x.name,cuons:{}};if(!map[x.code].cuons[x.productId])map[x.code].cuons[x.productId]={pid:x.productId,weight:x.weight,imp:false,exp:false};if(x.txType==='import')map[x.code].cuons[x.productId].imp=true;if(x.txType==='export')map[x.code].cuons[x.productId].exp=true;});
+  const rows=Object.values(map).sort((a,b)=>a.code.localeCompare(b.code));
+  document.getElementById('inv-tb').innerHTML=rows.length?rows.map(r=>{const cl=Object.values(r.cuons),inStock=cl.filter(c=>c.imp&&!c.exp),stk=inStock.length,ws=inStock.reduce((a,c)=>a+(c.weight||0),0).toFixed(2);const detail=inStock.length>0?'<div class="inv-detail">'+inStock.map(c=>'<div class="inv-row"><span style="color:var(--ac)">'+c.pid+'</span><span>'+c.weight+' kg</span></div>').join('')+'</div>':'<span style="color:var(--t2);font-size:.72rem">Het hang</span>';return '<tr><td><b style="color:var(--ac)">'+r.code+'</b></td><td style="font-size:.75rem">'+r.name+'</td><td class="hb" style="text-align:center">'+cl.filter(c=>c.imp).length+'</td><td class="hr" style="text-align:center">'+cl.filter(c=>c.exp).length+'</td><td class="'+(stk>0?'hg':'hr')+'" style="text-align:center;font-weight:800">'+stk+'</td><td class="hb" style="text-align:center">'+ws+' kg</td><td>'+detail+'</td></tr>';}).join(''):'<tr><td colspan="7" class="es">Khong co du lieu</td></tr>';
+};
+
+// ── BAO CAO ───────────────────────────────────────────
+window.loadRpt=async function(){
+  const m=parseInt(document.getElementById('rpt-m').value),y=parseInt(document.getElementById('rpt-y').value);if(!m||!y)return;
+  const st=new Date(y,m-1,1),en=new Date(y,m,0,23,59,59);
+  const s=await getDocs(query(collection(db,'transactions'),where('createdAt','>=',Timestamp.fromDate(st)),where('createdAt','<=',Timestamp.fromDate(en)),orderBy('createdAt','asc')));
+  const docs=s.docs.map(d=>d.data()),ins=docs.filter(d=>d.txType==='import'),outs=docs.filter(d=>d.txType==='export');
+  const tiw=ins.reduce((a,d)=>a+(d.weight||0),0).toFixed(2),tow=outs.reduce((a,d)=>a+(d.weight||0),0).toFixed(2);
+  document.getElementById('rpt-stats').innerHTML='<div class="sc"><div class="lb">Tong nhap</div><div class="vl hb">'+ins.length+'</div><div class="sb">'+tiw+' kg</div></div><div class="sc"><div class="lb">Tong xuat</div><div class="vl hr">'+outs.length+'</div><div class="sb">'+tow+' kg</div></div><div class="sc"><div class="lb">Chenh lech</div><div class="vl hg">'+(ins.length-outs.length)+'</div><div class="sb">'+((parseFloat(tiw)-parseFloat(tow)).toFixed(2))+' kg</div></div>';
+  const rr=(arr,id)=>{document.getElementById(id).innerHTML=arr.length?arr.map(x=>'<tr><td>'+fmtDate(x.createdAt)+'</td><td>'+x.productId+'</td><td><b>'+x.code+'</b></td><td>'+x.name+'</td><td>'+x.weight+'</td><td>'+x.performedBy+'</td></tr>').join(''):'<tr><td colspan="6" class="es">Khong co du lieu</td></tr>';};
+  rr(ins,'rpt-in');rr(outs,'rpt-out');
+};
+
+// ── LICH SU ───────────────────────────────────────────
+async function loadTxns(){const s=await getDocs(query(collection(db,'transactions'),orderBy('createdAt','desc'),limit(300)));allTxns=s.docs.map(d=>({id:d.id,...d.data()}));filterTxn();}
+window.filterTxn=function(){
+  const q=document.getElementById('txn-q').value.toLowerCase(),tp=document.getElementById('txn-t').value,dt=document.getElementById('txn-d').value;
+  const isA=curData?.role==='admin';
+  const f=allTxns.filter(x=>(!q||(x.code+' '+x.name+' '+x.productId).toLowerCase().includes(q))&&(!tp||x.txType===tp)&&(!dt||new Date(x.createdAt?.seconds*1000).toISOString().startsWith(dt)));
+  document.getElementById('txn-tb').innerHTML=f.length?f.map(x=>'<tr><td>'+fmtDate(x.createdAt)+'</td><td><span class="tag '+(x.txType==='import'?'ti':'to')+'">'+(x.txType==='import'?'N':'X')+'</span></td><td>'+x.productId+'</td><td><b>'+x.code+'</b></td><td>'+x.name+'</td><td>'+x.weight+'</td><td>'+(x.wo||'--')+'</td><td>'+x.performedBy+'</td><td>'+(isA?'<button class="btn btn-gh btn-sm" onclick="openEdit(\''+x.id+'\')">&#9999;</button>':'--')+'</td></tr>').join(''):'<tr><td colspan="9" class="es">Khong co du lieu</td></tr>';
+};
+
+// ── EDIT ─────────────────────────────────────────────
+window.openEdit=async function(id){const s=await getDoc(doc(db,'transactions',id));if(!s.exists())return;const d=s.data();document.getElementById('ed-id').value=id;document.getElementById('ed-tp').value=d.txType;document.getElementById('ed-nm').value=d.name;document.getElementById('ed-wt').value=d.weight;document.getElementById('ed-nt').value='';document.getElementById('mo-edit').classList.add('open');};
+window.saveTx=async function(){const id=document.getElementById('ed-id').value,nt=document.getElementById('ed-nt').value.trim();if(!nt){alert('Nhap ly do');return;}const s=await getDoc(doc(db,'transactions',id));const old=s.data();await updateDoc(doc(db,'transactions',id),{txType:document.getElementById('ed-tp').value,name:document.getElementById('ed-nm').value,weight:parseFloat(document.getElementById('ed-wt').value)||old.weight,editHistory:[...(old.editHistory||[]),{editedBy:curData.name,empId:curData.empId,editedAt:new Date().toISOString(),note:nt,before:{txType:old.txType,name:old.name,weight:old.weight}}]});closeMo();loadTxns();loadToday('imp');loadToday('exp');};
+window.closeMo=function(){document.getElementById('mo-edit').classList.remove('open');};
+document.getElementById('mo-edit').addEventListener('click',e=>{if(e.target===document.getElementById('mo-edit'))closeMo();});
+
+// ── USERS ─────────────────────────────────────────────
+async function loadUsers(){
+  const s=await getDocs(query(collection(db,'users'),orderBy('createdAt','desc')));
+  document.getElementById('usr-tb').innerHTML=s.docs.map(d=>{const u=d.data(),isSelf=curUser&&d.id===curUser.uid;const sc=u.status==='active'?'var(--gr)':u.status==='pending'?'var(--ye)':'var(--re)';const st=u.status==='active'?'Hoat dong':u.status==='pending'?'Cho duyet':'Bi khoa';return '<tr><td><b>'+u.name+'</b><br><small style="color:var(--t2)">'+u.empId+'</small></td><td style="font-size:.74rem">'+u.email+'</td><td><span class="tag '+(u.role==='admin'?'ta':'ts')+'">'+(u.role==='admin'?'Admin':'NV')+'</span></td><td style="color:'+sc+';font-size:.78rem">'+st+'</td><td>'+(isSelf?'<small style="color:var(--t2)">Ban</small>':'<div style="display:flex;gap:3px;flex-wrap:wrap">'+(u.role!=='admin'?'<button class="btn btn-gh btn-sm" onclick="setRole(\''+d.id+'\',\'admin\')">Admin</button>':'<button class="btn btn-gh btn-sm" onclick="setRole(\''+d.id+'\',\'staff\')">NV</button>')+(u.status==='active'?'<button class="btn btn-d btn-sm" onclick="setSt(\''+d.id+'\',\'disabled\')">Khoa</button>':'<button class="btn btn-g btn-sm" onclick="setSt(\''+d.id+'\',\'active\')">Mo</button>')+'</div>')+'</td></tr>';}).join('');
+}
+window.setRole=async(id,r)=>{await updateDoc(doc(db,'users',id),{role:r});loadUsers();};
+window.setSt=async(id,s)=>{await updateDoc(doc(db,'users',id),{status:s});loadUsers();};
+
+// ── PENDING ──────────────────────────────────────────
+async function loadPending(){
+  const s=await getDocs(query(collection(db,'users'),where('status','==','pending')));
+  document.getElementById('pnd-list').innerHTML=s.empty?'<div class="es">&#10003; Khong co tai khoan nao cho duyet</div>':s.docs.map(d=>{const u=d.data();return '<div class="ac-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px"><div><b>'+u.name+'</b> ('+u.empId+')<br><small style="color:var(--t2)">'+u.email+'</small></div><div style="display:flex;gap:5px"><button class="btn btn-g btn-sm" onclick="approve(\''+d.id+'\')">&#10003; Duyet</button><button class="btn btn-d btn-sm" onclick="reject(\''+d.id+'\')">&#10005;</button></div></div></div>';}).join('');
+}
+window.approve=async id=>{await updateDoc(doc(db,'users',id),{status:'active'});loadPending();loadUsers();};
+window.reject=async id=>{await updateDoc(doc(db,'users',id),{status:'disabled'});loadPending();loadUsers();};
+function watchPending(){onSnapshot(query(collection(db,'users'),where('status','==','pending')),s=>{const n=s.size;['sb-badge','bn-pnd-badge','more-pnd-cnt'].forEach(id=>{const b=document.getElementById(id);if(b){b.textContent=n;b.style.display=n>0?'inline':'none';}});});}
+
+// ── CSV ───────────────────────────────────────────────
+window.dlCSV=function(type){
+  let h,rows=[];
+  if(type==='inv'){h=['Ma hang','Ten cuon','So cuon nhap','So cuon xuat','Ton kho','KL ton(kg)','Chi tiet ma cuon'];document.querySelectorAll('#inv-tb tr').forEach(tr=>{const cells=[...tr.querySelectorAll('td')];if(cells.length<6)return;const detail=[...tr.querySelectorAll('.inv-row')].map(r=>{const sp=r.querySelectorAll('span');return sp[0]?.textContent.trim()+':'+sp[1]?.textContent.trim();}).join(' | ');rows.push([cells[0].innerText.trim(),cells[1].innerText.trim(),cells[2].innerText.trim(),cells[3].innerText.trim(),cells[4].innerText.trim(),cells[5].innerText.trim(),detail]);});}
+  else{h=['Ngay','Ma cuon','Ma hang','Ten cuon','KL(kg)','Thuc hien'];['rpt-in','rpt-out'].forEach(id=>document.querySelectorAll('#'+id+' tr').forEach(tr=>rows.push([...tr.querySelectorAll('td')].map(td=>td.innerText.trim()))));}
+  const csv=[h,...rows].map(r=>r.map(c=>'"'+c+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download='bao-cao-'+type+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+};
+
+// ── HELPERS ──────────────────────────────────────────
+function g(id){return document.getElementById(id)?.value?.trim()||'';}
+function showMsg(id,html,cls){const el=document.getElementById(id);if(!el)return;el.innerHTML=cls?'<div class="msg '+cls+'">'+html+'</div>':'';}
+function fmtDate(ts){if(!ts)return '--';return new Date(ts.seconds?ts.seconds*1000:ts).toLocaleString('vi-VN');}
+function fmtTime(ts){if(!ts)return '--';return new Date(ts.seconds?ts.seconds*1000:ts).toLocaleTimeString('vi-VN');}
+function initSelects(){const now=new Date();[['inv-m','inv-y'],['rpt-m','rpt-y']].forEach(([mi,yi])=>{const me=document.getElementById(mi),ye=document.getElementById(yi);if(me.options.length<=1)for(let m=1;m<=12;m++){const o=new Option('Thang '+m,m);if(m===now.getMonth()+1)o.selected=true;me.appendChild(o);}if(ye.options.length<=1)for(let y=now.getFullYear()-2;y<=now.getFullYear()+1;y++){const o=new Option(y,y);if(y===now.getFullYear())o.selected=true;ye.appendChild(o);}});}
+</script>
+</body>
+</html>
